@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Notas</title>
+     <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>Reporte de Notas</h1>
+
+    <!-- FORMULARIO -->
+    <input type="text" id="nombre" placeholder="Nombre del estudiante">
+    <input type="number" id="nota" placeholder="Nota (0 - 5)" step="0.1">
+    <button onclick="agregarEstudiante()">Agregar</button>
+
+    <!-- TABLA -->
+    <table id="tablaNotas">
+        <thead>
+            <tr>
+                <th>Estudiante</th>
+                <th>Nota</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="estadisticas">
+        <p><strong>Promedio General:</strong> <span id="promedio">0</span></p>
+        <p><strong>Total Aprobados:</strong> <span id="aprobados">0</span></p>
+        <p><strong>Total Reprobados:</strong> <span id="reprobados">0</span></p>
+        <p><strong>Mejor Nota:</strong> <span id="mejorNota">0</span></p>
+        <p><strong>Porcentaje de Aprobación:</strong> <span id="porcentaje">0%</span></p>
+    </div>
+</div>
+
+<script>
+    let estudiantes = [];
+
+    function agregarEstudiante() {
+        let nombre = document.getElementById("nombre").value;
+        let nota = parseFloat(document.getElementById("nota").value);
+
+        if (nombre === "" || isNaN(nota)) {
+            alert("Por favor complete todos los campos");
+            return;
+        }
+
+        estudiantes.push({ nombre, nota });
+
+        actualizarTabla();
+        calcularEstadisticas();
+
+        document.getElementById("nombre").value = "";
+        document.getElementById("nota").value = "";
+    }
+
+    function actualizarTabla() {
+        let tbody = document.querySelector("#tablaNotas tbody");
+        tbody.innerHTML = "";
+
+        estudiantes.forEach(est => {
+            let fila = `<tr>
+                <td>${est.nombre}</td>
+                <td>${est.nota}</td>
+            </tr>`;
+            tbody.innerHTML += fila;
+        });
+    }
+
+    function calcularEstadisticas() {
+        if (estudiantes.length === 0) return;
+
+        let suma = 0;
+        let aprobados = 0;
+        let mejor = estudiantes[0].nota;
+
+        estudiantes.forEach(est => {
+            suma += est.nota;
+            if (est.nota >= 3) aprobados++;
+            if (est.nota > mejor) mejor = est.nota;
+        });
+
+        let promedio = suma / estudiantes.length;
+        let reprobados = estudiantes.length - aprobados;
+        let porcentaje = (aprobados / estudiantes.length) * 100;
+
+        document.getElementById("promedio").textContent = promedio.toFixed(2);
+        document.getElementById("aprobados").textContent = aprobados;
+        document.getElementById("reprobados").textContent = reprobados;
+        document.getElementById("mejorNota").textContent = mejor;
+        document.getElementById("porcentaje").textContent = porcentaje.toFixed(1) + "%";
+    }
+</script>
+
+</body>
+</html>
